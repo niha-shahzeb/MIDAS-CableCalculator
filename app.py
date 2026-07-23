@@ -1,6 +1,8 @@
 """
 Low Voltage AC Cable Size Calculator
 Streamlit port of Cable_Size_Calculator_-_Updated.xlsx
+Discrepancies present in the source workbook are corrected -- see
+FORMULAS_PSEUDOCODE.md section 8.
 """
 
 import pandas as pd
@@ -15,87 +17,89 @@ st.set_page_config(
     page_title="Cable Size Calculator",
     page_icon="⚡",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
 # --------------------------------------------------------------------------
-# Styling -- white ground, warm greys, pastel accents
+# Styling -- strictly white, grey and black
 # --------------------------------------------------------------------------
 st.markdown("""
 <style>
   :root{
-    --ink:#2E3238;
-    --ink-soft:#6B7280;
-    --line:#E6E8EB;
-    --mist:#F7F8F9;
-    --pastel-blue:#DCE7F2;
-    --pastel-sage:#DDE8DF;
-    --pastel-sand:#F2E9DC;
-    --pastel-rose:#F2E0E0;
+    --ink:#1F2225;
+    --ink-mid:#4A4F55;
+    --ink-soft:#767C83;
+    --line:#E3E5E8;
+    --line-strong:#CFD2D6;
+    --mist:#F5F6F7;
+    --mist-deep:#ECEEEF;
   }
 
   .stApp { background:#FFFFFF; }
-  .block-container { padding-top:2.2rem; max-width:1500px; }
+  .block-container { padding-top:2rem; padding-bottom:3rem; max-width:1440px; }
 
   h1,h2,h3,h4 { color:var(--ink); letter-spacing:-.01em; }
 
-  .masthead{
-    border-bottom:1px solid var(--line);
-    padding-bottom:1rem; margin-bottom:1.6rem;
-  }
-  .masthead h1{ font-size:1.65rem; font-weight:650; margin:0; }
-  .masthead p{
-    color:var(--ink-soft); font-size:.86rem; margin:.35rem 0 0;
+  .masthead{ border-bottom:1px solid var(--line-strong); padding-bottom:1rem;
+             margin-bottom:1.5rem; }
+  .masthead h1{ font-size:1.6rem; font-weight:650; margin:0; }
+  .masthead p{ color:var(--ink-soft); font-size:.85rem; margin:.35rem 0 0; }
+
+  .panel{
+    border:1px solid var(--line); border-radius:10px;
+    background:var(--mist); padding:1.1rem 1.25rem .4rem;
+    margin-bottom:1.4rem;
   }
 
   .eyebrow{
-    font-size:.68rem; font-weight:650; letter-spacing:.11em;
-    text-transform:uppercase; color:var(--ink-soft);
-    margin:0 0 .6rem;
+    font-size:.68rem; font-weight:700; letter-spacing:.11em;
+    text-transform:uppercase; color:var(--ink-soft); margin:0 0 .9rem;
   }
-
-  .metric{
-    background:var(--mist); border:1px solid var(--line);
-    border-radius:10px; padding:.85rem 1rem; height:100%;
-  }
-  .metric .lbl{
-    font-size:.7rem; letter-spacing:.06em; text-transform:uppercase;
-    color:var(--ink-soft); margin-bottom:.3rem;
-  }
-  .metric .val{
-    font-size:1.5rem; font-weight:640; color:var(--ink);
-    font-variant-numeric:tabular-nums; line-height:1.15;
-  }
-  .metric .sub{ font-size:.72rem; color:var(--ink-soft); margin-top:.15rem; }
-
-  .m-blue{ background:var(--pastel-blue); border-color:#CBDCEF; }
-  .m-sage{ background:var(--pastel-sage); border-color:#CBDDCF; }
-  .m-sand{ background:var(--pastel-sand); border-color:#E8DAC5; }
-
-  .note{
-    border-left:3px solid var(--pastel-blue);
-    background:var(--mist); border-radius:0 8px 8px 0;
-    padding:.7rem .95rem; font-size:.8rem; color:var(--ink-soft);
-    margin-top:.75rem;
-  }
-
-  /* Sidebar: one heading above each input */
-  section[data-testid="stSidebar"]{
-    background:var(--mist); border-right:1px solid var(--line);
-  }
-  section[data-testid="stSidebar"] .block-container{ padding-top:1.6rem; }
-  section[data-testid="stSidebar"] label{ display:none; }
 
   .field{
-    font-size:.7rem; font-weight:650; letter-spacing:.08em;
-    text-transform:uppercase; color:var(--ink-soft);
-    margin:.9rem 0 .3rem;
+    font-size:.7rem; font-weight:650; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--ink-mid);
+    margin:0 0 .3rem;
   }
-  .field:first-of-type{ margin-top:0; }
+
+  .stat{
+    border:1px solid var(--line); border-radius:10px;
+    background:#FFFFFF; padding:.8rem 1rem;
+  }
+  .stat .lbl{
+    font-size:.68rem; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--ink-soft); margin-bottom:.25rem;
+  }
+  .stat .val{
+    font-size:1.45rem; font-weight:640; color:var(--ink);
+    font-variant-numeric:tabular-nums; line-height:1.15;
+  }
+  .stat .sub{ font-size:.72rem; color:var(--ink-soft); margin-top:.15rem; }
+
+  .note{
+    border-left:3px solid var(--line-strong); background:var(--mist);
+    border-radius:0 8px 8px 0; padding:.7rem .95rem;
+    font-size:.79rem; color:var(--ink-soft); margin-top:.8rem;
+  }
+
+  /* Monochrome form controls */
+  div[data-baseweb="select"] > div{
+    background:#FFFFFF !important; border-color:var(--line-strong) !important;
+    border-radius:8px !important;
+  }
+  div[data-baseweb="select"] svg{ color:var(--ink-soft) !important; }
+  .stNumberInput input{
+    background:#FFFFFF !important; color:var(--ink) !important;
+    border-radius:8px !important;
+  }
+  .stNumberInput button{ background:var(--mist-deep) !important;
+                         color:var(--ink-mid) !important; }
+  [data-baseweb="menu"] li:hover{ background:var(--mist-deep) !important; }
 
   [data-testid="stDataFrame"]{ border:1px solid var(--line); border-radius:10px; }
 
   hr{ border-color:var(--line); }
-  footer, #MainMenu { visibility:hidden; }
+  footer, #MainMenu, [data-testid="stSidebar"] { display:none; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -110,42 +114,50 @@ st.markdown("""
 
 
 # --------------------------------------------------------------------------
-# Inputs -- a heading above every field
+# Inputs -- on the main page, a heading above every field
 # --------------------------------------------------------------------------
 def field(label):
     st.markdown(f'<p class="field">{label}</p>', unsafe_allow_html=True)
 
 
-with st.sidebar:
+st.markdown('<div class="panel">', unsafe_allow_html=True)
+st.markdown('<p class="eyebrow">Inputs</p>', unsafe_allow_html=True)
+
+r1c1, r1c2, r1c3, r1c4 = st.columns(4)
+
+with r1c1:
     field("Equipment rating (kW)")
-    kw = st.number_input("Equipment rating", min_value=0.0,
-                         value=50.0, step=1.0, format="%.2f",
-                         label_visibility="collapsed")
-
+    kw = st.number_input("kw", min_value=0.0, value=50.0, step=1.0,
+                         format="%.2f", label_visibility="collapsed")
+with r1c2:
     field("Phase type")
-    phase_type = st.selectbox("Phase type", PHASE_TYPES, index=1,
+    phase_type = st.selectbox("phase", PHASE_TYPES, index=1,
                               label_visibility="collapsed")
-
+with r1c3:
     field("Cable cores")
-    core_type = st.selectbox("Cable cores", CORE_TYPES, index=1,
+    core_type = st.selectbox("cores", CORE_TYPES, index=1,
+                             label_visibility="collapsed")
+with r1c4:
+    field("Ambient temperature (°C)")
+    temp_band = st.selectbox("temp", TEMP_BANDS, index=4,
                              label_visibility="collapsed")
 
-    field("Ambient temperature range (°C)")
-    temp_band = st.selectbox("Ambient temperature", TEMP_BANDS, index=4,
-                             label_visibility="collapsed")
+r2c1, r2c2, r2c3 = st.columns([1, 2, 1])
 
+with r2c1:
     field("Reference method")
-    ref_method = st.selectbox("Reference method", REF_METHODS, index=3,
+    ref_method = st.selectbox("ref", REF_METHODS, index=3,
                               label_visibility="collapsed")
-
+with r2c2:
     field("Sub reference selection")
-    install_type = st.selectbox("Sub reference selection", INSTALL_TYPES,
-                                index=5, label_visibility="collapsed")
-
+    install_type = st.selectbox("sub", INSTALL_TYPES, index=5,
+                                label_visibility="collapsed")
+with r2c3:
     field("Cable length (m)")
-    length = st.number_input("Cable length", min_value=0.0,
-                             value=50.0, step=1.0, format="%.1f",
-                             label_visibility="collapsed")
+    length = st.number_input("len", min_value=0.0, value=50.0, step=1.0,
+                             format="%.1f", label_visibility="collapsed")
+
+st.markdown('</div>', unsafe_allow_html=True)
 
 
 summary, rows = calculate(kw, phase_type, core_type, temp_band,
@@ -153,11 +165,11 @@ summary, rows = calculate(kw, phase_type, core_type, temp_band,
 
 
 # --------------------------------------------------------------------------
-# Summary strip
+# Summary
 # --------------------------------------------------------------------------
-def metric(col, label, value, sub, tone):
+def stat(col, label, value, sub):
     col.markdown(
-        f'<div class="metric {tone}"><div class="lbl">{label}</div>'
+        f'<div class="stat"><div class="lbl">{label}</div>'
         f'<div class="val">{value}</div><div class="sub">{sub}</div></div>',
         unsafe_allow_html=True,
     )
@@ -168,19 +180,21 @@ def num(v, dp=2):
 
 
 c1, c2, c3 = st.columns(3)
-metric(c1, "Equipment load", num(summary["load_amps"]) + " A",
-       f"{kw:g} kW · {phase_type}", "m-blue")
-metric(c2, "Required amps", num(summary["required_amps"]) + " A",
-       "with 25% safety margin", "m-sage")
-metric(c3, "Temp. corrected", num(summary["corrected_amps"]) + " A",
-       f"factor {summary['temp_factor']}", "m-sand")
+stat(c1, "Equipment load", num(summary["load_amps"]) + " A",
+     f"{kw:g} kW · {phase_type} · {summary['base_voltage']:g} V")
+stat(c2, "Required amps", num(summary["required_amps"]) + " A",
+     "with 25% safety margin")
+stat(c3, "Temp. corrected", num(summary["corrected_amps"]) + " A",
+     f"correction factor {summary['temp_factor']}")
 
 st.write("")
 
 
 # --------------------------------------------------------------------------
-# Results -- single table
+# Results -- only rows matching the selected core type
 # --------------------------------------------------------------------------
+visible = [r for r in rows if not r["filtered"]]
+
 df = pd.DataFrame([{
     "Cable type": r["name"],
     "Cable options as per NEC temp. correction": r["N"],
@@ -188,15 +202,14 @@ df = pd.DataFrame([{
     "Voltage drop per meter (mV/A/m)": r["R"],
     "Total voltage drop (V)": round(r["S"], 3),
     "Final voltage (V)": round(r["T"], 2),
-} for r in rows])
+} for r in visible])
 
 st.dataframe(df, use_container_width=True, hide_index=True,
              height=(len(df) + 1) * 35 + 3)
 
 st.markdown(
-    '<div class="note"><b>No Data</b> means the construction does not match '
-    'the selected cable cores. <b>#N/A</b> means the selected reference '
-    'method or sub reference is not tabulated for that construction — the '
-    'same result the spreadsheet returns.</div>',
+    f'<div class="note">Showing {len(visible)} {core_type.lower()} '
+    'constructions. <b>#N/A</b> means the selected reference method or sub '
+    'reference is not tabulated for that construction.</div>',
     unsafe_allow_html=True,
 )

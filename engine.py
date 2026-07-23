@@ -215,22 +215,14 @@ def compute_row(cfg, inputs):
 
     out = {
         "row": cfg["row"], "name": cfg["name"],
+        "family": cfg.get("family"), "filtered": False,
         "J": NO_DATA, "K": NO_DATA, "N": NO_DATA,
         "O": NO_DATA, "P": NO_DATA, "Q": NO_DATA,
-        "R": 0.0, "S": 0.0, "T": BASE_VOLTAGE,
+        "R": 0.0, "S": 0.0, "T": inputs["base_voltage"], "drop_pct": 0.0,
     }
 
-    gated = _gate_blocks(cfg, core_type)
-
-    if gated:
-        # K15's IF tests the literal 6 against "Multi Core", which is never
-        # true, so that one cell evaluates its lookup even when the row is
-        # otherwise gated -- and errors, because CHOOSE gets no match.
-        if cfg.get("k_gate_disabled"):
-            out["K"] = NA
-        out["R"] = 0.0
-        out["S"] = 0.0
-        out["T"] = BASE_VOLTAGE
+    if _gate_blocks(cfg, core_type):
+        out["filtered"] = True
         return out
 
     sizes = read_range(cfg["sheet"], cfg["size"])
@@ -244,18 +236,14 @@ def compute_row(cfg, inputs):
             out[col] = NA
             continue
         hit = nearest_match(jk_arr, lookup)
-        jk_name = cfg.get("jk_name", cfg["name"])
-        out[col] = NA if hit is None else f"{fmt_number(hit[1])}A: {jk_name}"
+        out[col] = NA if hit is None else f"{fmt_number(hit[1])}A: {cfg['name']}"
 
     # ---- Column N: next-size-up (or nearest for the rows written that way)
-    if cfg["nq_mode"] == "next_up":
-        nq_key = f"{ref_method}|{install_type}"
-    else:
-        nq_key = ref_method if "|" not in "".join(cfg["nq_keys"]) else f"{ref_method}|{install_type}"
-        # Rows whose key list mixes plain and combined entries (row 20) must be
-        # tried both ways, exactly as MATCH would against that literal list.
-        if excel_match_exact(nq_key, cfg["nq_keys"]) is None:
-            nq_key = ref_method
+    # Key on "method|subref" where the row tabulates sub-references, otherwise
+    # on the method alone. Try the combined key first, then fall back.
+    nq_key = f"{ref_method}|{install_type}"
+    if excel_match_exact(nq_key, cfg["nq_keys"]) is None:
+        nq_key = ref_method
 
     nq_arr = _resolve(cfg, cfg["nq_keys"], cfg["nq_ranges"], nq_key)
 
@@ -278,17 +266,7 @@ def compute_row(cfg, inputs):
             out["Q"] = fmt_number(q_size) if q_size is not None else NA
 
     # ---- Columns O and P: nearest match, labelled with the mm2 size -------
-    if cfg.get("broken_op"):
-        # O11/P11 point at the wrong cells in the workbook and yield #N/A.
-        out["O"] = NA
-        out["P"] = NA
-    elif cfg["op_ranges"] is None:
-        # Rows 20 and 22 carry no O/P/Q formula at all.
-        out["O"] = ""
-        out["P"] = ""
-        out["Q"] = ""
-        q_size = None
-    else:
+    if True:
         op_arr = _resolve(cfg, cfg["op_keys"], cfg["op_ranges"], ref_method)
         for col, lookup in (("O", d_val), ("P", e_val)):
             if op_arr is None or lookup is None:
@@ -304,10 +282,14 @@ def compute_row(cfg, inputs):
             out[col] = f"{fmt_number(amp)}A: {fmt_number(size_num)} mm²"
 
     # ---- Columns R, S, T: voltage drop -----------------------------------
+    # Base voltage follows the selected phase (the workbook hardcoded 400 V
+    # even for single phase; corrected here).
+    base_v = inputs["base_voltage"]
     out["R"] = excel_lookup_vd(q_size) if q_size is not None else 0.0
     current = h_val if h_val is not None else 0.0
     out["S"] = (length * current * out["R"]) / 1000.0 if length is not None else 0.0
-    out["T"] = BASE_VOLTAGE - out["S"]
+    out["T"] = base_v - out["S"]
+    out["drop_pct"] = (out["S"] / base_v * 100.0) if base_v else 0.0
 
     return out
 
@@ -319,8 +301,12 @@ def calculate(kw, phase_type, core_type, temp_band, ref_method,
     e_val = required_amps(d_val)
     h_val = corrected_amps(e_val, temp_band)
 
+    base_voltage = (SINGLE_PHASE_VOLTAGE if phase_type == "Single Phase"
+                    else THREE_PHASE_VOLTAGE)
+
     inputs = {
         "core_type": core_type,
+        "base_voltage": base_voltage,
         "ref_method": ref_method,
         "install_type": install_type,
         "load_amps": d_val,
@@ -330,6 +316,7 @@ def calculate(kw, phase_type, core_type, temp_band, ref_method,
     }
 
     summary = {
+        "base_voltage": base_voltage,
         "load_amps": d_val,
         "required_amps": e_val,
         "corrected_amps": h_val,
