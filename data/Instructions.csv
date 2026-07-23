@@ -1,0 +1,13 @@
+﻿,
+,INSTRUCTIONS
+,"1) This calcultor is designed by using the standards of NEC Code 2017 and current carrying capacities are taken from BS-7671, 17th edition of IEE Wiring regulations.
+
+2) The ambient temp. for this calculator taken from NEC Code 2017 Table 310.15(B)(2)(b) in which the ambient temp. is 40(°C)
+
+3) After inserting Load and selecting phase type i.e. Single or three phase, ampacities will be shown as per equipment load and as per NEC.
+
+4) If range of ambient temperature is decreased below 40(°C) or increased above 40(°C). The temperature correction factor will also change.
+
+5) The last three cloumns (K,L,M) shows the ampacities of cables as per equipment load, as per NEC and as per degrading( temp. correction factor)
+"
+,
