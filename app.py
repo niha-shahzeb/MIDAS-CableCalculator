@@ -186,7 +186,6 @@ stat(c3, "Temp. corrected", num(summary["corrected_amps"]) + " A")
 
 st.write("")
 
-
 # --------------------------------------------------------------------------
 # Results -- only rows matching the selected core type
 # --------------------------------------------------------------------------

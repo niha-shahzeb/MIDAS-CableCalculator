@@ -323,3 +323,6 @@ def calculate(kw, phase_type, core_type, temp_band, ref_method,
         "temp_factor": TEMP_FACTORS.get(temp_band),
     }
     return summary, [compute_row(cfg, inputs) for cfg in ROWS]
+
+
+#   midas calculator 
