@@ -15,7 +15,7 @@ from engine import calculate
 
 st.set_page_config(
     page_title="Cable Size Calculator",
-    page_icon="⚡",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -167,10 +167,10 @@ summary, rows = calculate(kw, phase_type, core_type, temp_band,
 # --------------------------------------------------------------------------
 # Summary
 # --------------------------------------------------------------------------
-def stat(col, label, value, sub):
+def stat(col, label, value):
     col.markdown(
         f'<div class="stat"><div class="lbl">{label}</div>'
-        f'<div class="val">{value}</div><div class="sub">{sub}</div></div>',
+        f'<div class="val">{value}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -180,12 +180,9 @@ def num(v, dp=2):
 
 
 c1, c2, c3 = st.columns(3)
-stat(c1, "Equipment load", num(summary["load_amps"]) + " A",
-     f"{kw:g} kW · {phase_type} · {summary['base_voltage']:g} V")
-stat(c2, "Required amps", num(summary["required_amps"]) + " A",
-     "with 25% safety margin")
-stat(c3, "Temp. corrected", num(summary["corrected_amps"]) + " A",
-     f"correction factor {summary['temp_factor']}")
+stat(c1, "Equipment load", num(summary["load_amps"]) + " A")
+stat(c2, "Required amps", num(summary["required_amps"]) + " A")
+stat(c3, "Temp. corrected", num(summary["corrected_amps"]) + " A")
 
 st.write("")
 
