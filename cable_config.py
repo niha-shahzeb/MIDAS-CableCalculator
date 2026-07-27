@@ -36,7 +36,36 @@ TEMP_BANDS = [
     "56(°C)-60(°C)", "61(°C)-65(°C)", "66(°C)-70(°C)",
 ]
 REF_METHODS = [M_B, M_C, M_D, M_E, M_F, M_G]
-INSTALL_TYPES = [I_2B, I_3B, I_2C, I_3C, I_D, I_E, I_GH, I_GV]
+# INSTALL_TYPES = [I_2B, I_3B, I_2C, I_3C, I_D, I_E, I_GH, I_GV]
+
+INSTALL_TYPES = {
+    M_B: [
+        I_2B,
+        I_3B,
+    ],
+
+    M_C: [
+        I_2C,
+        I_3C,
+    ],
+
+    M_D: [
+        I_D,
+    ],
+
+    M_E: [
+        I_E,
+    ],
+
+    M_F: [
+        
+    ],
+
+    M_G: [
+        I_GH,
+        I_GV,
+    ],
+}
 
 # Temperature correction factors -- Calculator H7 IFS
 TEMP_FACTORS = {

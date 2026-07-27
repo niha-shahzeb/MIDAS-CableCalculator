@@ -135,7 +135,11 @@ with r1c2:
                               label_visibility="collapsed")
 with r1c3:
     field("Cable cores")
-    core_type = st.selectbox("cores", CORE_TYPES, index=1,
+    if phase_type=="Three Phase":
+        core_options=["Multi Core"]
+    else:
+        core_options=["Single Core", "Multi Core"]
+    core_type = st.selectbox("cores", core_options,
                              label_visibility="collapsed")
 with r1c4:
     field("Ambient temperature (°C)")
@@ -150,8 +154,23 @@ with r2c1:
                               label_visibility="collapsed")
 with r2c2:
     field("Sub reference selection")
-    install_type = st.selectbox("sub", INSTALL_TYPES, index=5,
-                                label_visibility="collapsed")
+    sub_reference_options = INSTALL_TYPES.get(ref_method, [])
+    if sub_reference_options:
+        install_type = st.selectbox(
+            "sub",
+            sub_reference_options,
+            label_visibility="collapsed",
+        )
+    else:
+        install_type = None
+        st.selectbox(
+            "sub",
+            ["No sub-reference required"],
+            index=0,
+            disabled=True,
+            label_visibility="collapsed",
+        )
+        
 with r2c3:
     field("Cable length (m)")
     length = st.number_input("len", min_value=0.0, value=50.0, step=1.0,
