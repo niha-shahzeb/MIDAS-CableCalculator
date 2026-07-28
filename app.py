@@ -22,96 +22,170 @@ st.set_page_config(
 
 # --------------------------------------------------------------------------
 # Styling -- strictly white, grey and black
-# --------------------------------------------------------------------------
 st.markdown("""
 <style>
   :root{
-    --ink:#1F2225;
-    --ink-mid:#4A4F55;
-    --ink-soft:#767C83;
-    --line:#E3E5E8;
-    --line-strong:#CFD2D6;
-    --mist:#F5F6F7;
-    --mist-deep:#ECEEEF;
+    --red:#B81B1C;
+    --white:#FFFFFF;
   }
 
-  .stApp { background:#FFFFFF; }
-  .block-container { padding-top:2rem; padding-bottom:3rem; max-width:1440px; }
+  .stApp{
+    background:var(--white);
+  }
 
-  h1,h2,h3,h4 { color:var(--ink); letter-spacing:-.01em; }
+  h1,h2,h3,h4{
+    color:var(--red);
+  }
 
-  .masthead{ border-bottom:1px solid var(--line-strong); padding-bottom:1rem;
-             margin-bottom:1.5rem; }
-  .masthead h1{ font-size:1.6rem; font-weight:650; margin:0; }
-  .masthead p{ color:var(--ink-soft); font-size:.85rem; margin:.35rem 0 0; }
+  .masthead h1{
+    color:var(--red);
+    font-size:2.6rem;
+    font-weight:650;
+    margin:0;
+  }
+
+  /* =========================
+      INPUT PANEL
+  ==========================*/
 
   .panel{
-    border:1px solid var(--line); border-radius:10px;
-    background:var(--mist); padding:1.1rem 1.25rem .4rem;
+    background:var(--red);
+    color:var(--white);
+    border-radius:1px;
+    padding:0.2rem;
     margin-bottom:1.4rem;
+    
   }
 
-  .eyebrow{
-    font-size:.68rem; font-weight:700; letter-spacing:.11em;
-    text-transform:uppercase; color:var(--ink-soft); margin:0 0 .9rem;
-  }
-
+  .eyebrow,
   .field{
-    font-size:.7rem; font-weight:650; letter-spacing:.05em;
-    text-transform:uppercase; color:var(--ink-mid);
-    margin:0 0 .3rem;
+    color:var(--black);
+    font-weight:700;
+    text-transform:uppercase;
+    
   }
+
+  /* =========================
+      SUMMARY BOXES
+  ==========================*/
 
   .stat{
-    border:1px solid var(--line); border-radius:10px;
-    background:#FFFFFF; padding:.8rem 1rem;
+    background:var(--red);
+    color:var(--white);
+    border-radius:10px;
+    padding:1rem;
   }
-  .stat .lbl{
-    font-size:.68rem; letter-spacing:.07em; text-transform:uppercase;
-    color:var(--ink-soft); margin-bottom:.25rem;
+
+  .stat .lbl,
+  .stat .val,
+  .stat .sub{
+    color:var(--white);
   }
-  .stat .val{
-    font-size:1.45rem; font-weight:640; color:var(--ink);
-    font-variant-numeric:tabular-nums; line-height:1.15;
-  }
-  .stat .sub{ font-size:.72rem; color:var(--ink-soft); margin-top:.15rem; }
+
+  /* =========================
+      NOTE
+  ==========================*/
 
   .note{
-    border-left:3px solid var(--line-strong); background:var(--mist);
-    border-radius:0 8px 8px 0; padding:.7rem .95rem;
-    font-size:.79rem; color:var(--ink-soft); margin-top:.8rem;
+    background:var(--red);
+    color:var(--white);
+    border-left:5px solid var(--white);
+    border-radius:8px;
+    padding:.8rem 1rem;
   }
 
-  /* Monochrome form controls */
-  div[data-baseweb="select"] > div{
-    background:#FFFFFF !important; border-color:var(--line-strong) !important;
-    border-radius:8px !important;
+  /* =========================
+      SELECT BOXES
+  ==========================*/
+
+  .stSelectbox .react-aria-ComboBox > div[role="group"]{
+      border:2px solid #B81B1C !important;
+      border-radius:8px !important;
+      background:#FFFFFF !important;
+      box-shadow:none !important;
+      overflow:hidden;
   }
-  div[data-baseweb="select"] svg{ color:var(--ink-soft) !important; }
+
+  .stSelectbox .react-aria-ComboBox > div[role="group"]:hover{
+      border-color:#B81B1C !important;
+  }
+
+  .stSelectbox .react-aria-ComboBox > div[role="group"]:focus-within{
+      border-color:#B81B1C !important;
+      box-shadow:none !important;
+  }
+
+  .stSelectbox input{
+      border:none !important;
+      outline:none !important;
+      background:#FFFFFF !important;
+      color:#000000 !important;
+  }
+
+  .stSelectbox button{
+      border:none !important;
+      background:#FFFFFF !important;
+  }
+
+  .stSelectbox svg{
+      color:#B81B1C !important;
+      fill:#B81B1C !important;
+  }
+
+  /* =========================
+      NUMBER INPUTS
+  ==========================*/
+
   .stNumberInput input{
-    background:#FFFFFF !important; color:var(--ink) !important;
-    border-radius:8px !important;
+      background:#FFFFFF !important;
+      color:#000000 !important;
+      -webkit-text-fill-color:#000000 !important;
+      border:2px solid #B81B1C !important;
+      border-radius:8px !important;
   }
-  .stNumberInput button{ background:var(--mist-deep) !important;
-                         color:var(--ink-mid) !important; }
-  [data-baseweb="menu"] li:hover{ background:var(--mist-deep) !important; }
 
-  [data-testid="stDataFrame"]{ border:1px solid var(--line); border-radius:10px; }
+  .stNumberInput button{
+      background:#B81B1C !important;
+      color:#FFFFFF !important;
+  }
 
-  hr{ border-color:var(--line); }
-  footer, #MainMenu, [data-testid="stSidebar"] { display:none; }
+  /* =========================
+      DATAFRAME
+  ==========================*/
+
+  [data-testid="stDataFrame"]{
+      border:2px solid #B81B1C;
+      border-radius:10px;
+      overflow:hidden;
+  }
+
+
+  hr{
+      border-color:#B81B1C;
+  }
+
+  footer,
+  #MainMenu,
+  [data-testid="stSidebar"]{
+      display:none;
+  }
+
 </style>
 """, unsafe_allow_html=True)
 
+header_left, header_right = st.columns([6, 1], vertical_alignment="center")
 
-st.markdown("""
-<div class="masthead">
-  <h1>Low Voltage AC Cable Size Calculator</h1>
-  <p>Ampacities from BS 7671 (IEE Wiring Regulations, 17th ed.).
-     Temperature correction per NEC 2017 Table 310.15(B)(2)(b), 40 °C base.</p>
-</div>
-""", unsafe_allow_html=True)
 
+with header_left:
+  st.markdown("""
+  <div class="masthead">
+    <h1>Cable Size Calculator</h1>
+  </div>
+  """, unsafe_allow_html=True)
+
+
+with header_right:
+    st.image("Logo.png", width=120)
 
 # --------------------------------------------------------------------------
 # Inputs -- on the main page, a heading above every field
@@ -121,7 +195,6 @@ def field(label):
 
 
 st.markdown('<div class="panel">', unsafe_allow_html=True)
-st.markdown('<p class="eyebrow">Inputs</p>', unsafe_allow_html=True)
 
 r1c1, r1c2, r1c3, r1c4 = st.columns(4)
 
