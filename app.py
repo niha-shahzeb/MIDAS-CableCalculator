@@ -273,8 +273,8 @@ def num(v, dp=2):
 
 c1, c2, c3 = st.columns(3)
 stat(c1, "Equipment load", num(summary["load_amps"]) + " A")
-stat(c2, "Required amps", num(summary["required_amps"]) + " A")
-stat(c3, "Temp. corrected", num(summary["corrected_amps"]) + " A")
+stat(c2, "Required amps (with 25% safety margin)", num(summary["required_amps"]) + " A")
+stat(c3, "Temp. corrected  (as per NEC 2017) Ambient Temp. 40 (°C)", num(summary["corrected_amps"]) + " A")
 
 st.write("")
 
@@ -299,5 +299,28 @@ st.markdown(
     f'<div class="note">Showing {len(visible)} {core_type.lower()} '
     'constructions. <b>#N/A</b> means the selected reference method or sub '
     'reference is not tabulated for that construction.</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    """
+    <div style="margin-top: 20px; color: black; font-size: 15px;">
+        <h4 style="color: black;">Instructions</h4>
+        <p>
+        1) This calculator is designed using the standards of NEC Code 2017, and current carrying capacities are taken from BS-7671, 17th Edition of IEE Wiring Regulations.
+        </p>
+        <p>
+        2) The ambient temperature used for this calculator is taken from NEC Code 2017 Table 310.15(B)(2)(b), where the ambient temperature is considered as 40°C.
+        </p>
+        <p>
+        3) After entering the load and selecting the phase type (Single Phase or Three Phase), ampacities will be displayed according to equipment load and NEC requirements.
+        </p>
+        <p>
+        4) If the ambient temperature is decreased below 40°C or increased above 40°C, the temperature correction factor will also change accordingly.
+        </p>
+        <p>
+        5) The last three columns (K, L, M) show cable ampacities according to equipment load, NEC standards, and degradation due to temperature correction factors.
+        </p>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
