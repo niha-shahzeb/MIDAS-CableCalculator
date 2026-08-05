@@ -223,8 +223,32 @@ r2c1, r2c2, r2c3 = st.columns([1, 2, 1])
 
 with r2c1:
     field("Reference method")
-    ref_method = st.selectbox("ref", REF_METHODS, index=3,
-                              label_visibility="collapsed")
+    ref_method = st.selectbox(
+        "ref",
+        ["Select Reference Method"] + REF_METHODS,
+        index=0,
+        label_visibility="collapsed",
+    )
+
+    if ref_method != "Select Reference Method":
+        st.markdown(
+            """
+            <div style="
+                margin-top:6px;
+                font-size:15px;
+                color:#000000;
+                line-height:1.45;
+            ">
+                <b style="color:#FFFFFF;">Reference Methods</b><br>
+                <b>B</b> – Enclosed in conduit on a wall or in trunking etc.<br>
+                <b>C</b> – Clipped direct.<br>
+                <b>D</b> – Direct in ground or in ducting in ground, in or around buildings.<br>
+                <b>E</b> – In free air or on a perforated cable tray (horizontal or vertical).
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    
 with r2c2:
     field("Sub reference selection")
     sub_reference_options = INSTALL_TYPES.get(ref_method, [])
